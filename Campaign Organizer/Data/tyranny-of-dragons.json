@@ -1,0 +1,67 @@
+{
+  "CampaignTitle": "Tyranny of Dragons (Lvl 2\u201315)",
+  "StartingLevelNote": "Starting at Level 2 (skipping Lvl 1-\u003E2 milestone at end of Ch. 1; review later milestones across 2-8).",
+  "NewPlayerReminder": "2 new players, 2 returning, 1 experienced: prompt Action / Bonus Action / Reaction and ask \u0027What do you want to try?\u0027 before calling rolls.",
+  "Chapters": [
+    {
+      "Id": "bab446d6-6a87-4032-ab40-c163998a34e1",
+      "Title": "Chapter 1: Greenest in Flames",
+      "LevelTarget": "Level 2 -\u003E Level 2/3 (trim one 1-8 level-up)",
+      "Summary": "Party crests the hill outside Greenest to find the town burning under a dragon attack and robed raiders.",
+      "Beats": [
+        {
+          "Id": "09b575ce-0178-4f16-9c2a-ca0db792b074",
+          "Title": "Bridge: Cresting the Hill into Greenest =\u003E Seek the Keep    (book pg. 23)",
+          "SensoryCue": "Read script from the book; then have the party see a family being ambushed by a small horde (5) of kobolds. \n =\u003E The players jump in and defeat the kobolds to help\n =\u003E The players ignore it then get jumped by their own group (5) of kobolds\n\nOnce the players fight them off, have the townsfolk that were attacked by those kobolds approach the party and (grasping for breath) explain to them that governor Nighthill is calling for everybody to seek safety in the keep that stands in the center of town about 400 ft. away.\n\n=\u003E advance to \u0022Seek the Keep\u0022 section",
+          "StealthOrSneakNotes": "Ye u cant. Make sure the kobolds surround the players so they can\u0027t retreat",
+          "CombatOrDirectNotes": "keep fights light. the purpose of this addition is to give new players a bit of an insight on DnD combat",
+          "QuickNumbers": "",
+          "Completed": false
+        },
+        {
+          "Id": "6921105c-3e08-43d8-b94e-34afbc064123",
+          "Title": "Objective Begin: Seek the Keep    (book pg.23)",
+          "SensoryCue": "Purple-Cloaked Raiders and monstrous creatures such as kobolds and the occasional drake. The town on fire, townsfolk running around frantically, and a blue dragon doing circles around the town.",
+          "StealthOrSneakNotes": "move subtly along structures or slip through the chaos of the raid. Players have advantage on stealth if they move along the river-bed. The players may opt to sneak around town one time then whether they sneak through or hit an encounter, advance to =\u003E \u0022Linan and Cuth Swift. for every 2 members that fail, roll on the Chapter 1 encounters table found in the book (pg. 23).",
+          "CombatOrDirectNotes": "Encounters will be mainly determined by the parties stealth and the Chapter 1 encounters table (pg. 23)",
+          "QuickNumbers": "Stealth Check DC =\u003E 10; If players end up on low health just let them through. DO NOT kill any players early",
+          "Completed": false
+        },
+        {
+          "Id": "caf3e1e7-fd5f-40d3-8efd-872beac8ebfd",
+          "Title": "Seek the Keep Continued: Linan and Cuth Swift",
+          "SensoryCue": "After moving into the town towards the keep, the players see a terrified human family (mother, father, 3 small children) dash past them being hunted down by seven kobolds.",
+          "StealthOrSneakNotes": " =\u003E the players ignore the swift family and make another stealth check to move towards the citadel. If 2 or more party members fail a DC 10 stealth check then they are pulled into the fight with Linan\n",
+          "CombatOrDirectNotes": "=\u003E The players jump in to help the Swift family and enter combat with Linan swift against 7 kobolds",
+          "QuickNumbers": "Linans stats are in the book (pg. 24)",
+          "Completed": false
+        },
+        {
+          "Id": "be7afd72-bf5a-44aa-a9ed-7787b035ab4b",
+          "Title": "Seek the Keep Continued: Reaching the Keep",
+          "SensoryCue": "The players attempt to move through the town towards its center to seek refuge in the keep. Along the way, the party will encounter 3 groups of raiders (group = 1d6 raiders and 1d4 cultists). If the party engages with any of the raider groups then retreats, they run into 1d6 more townsfolk. for each 4 townsfolk they run into the party must encounter 1 additional group.",
+          "StealthOrSneakNotes": "The party can roll for stealth and all must succeed a DC 10 stealth check to avoid a group and move on to the next one",
+          "CombatOrDirectNotes": "If a member of the party fails the save or they elect to fight, they enter combat with a group of enemies.",
+          "QuickNumbers": "Group = 1d6 raiders and 1d4 cultists;   Stealth Check DC =\u003E 10",
+          "Completed": false
+        }
+      ]
+    }
+  ],
+  "NpcsAndFactions": [
+    {
+      "Id": "f0f542e7-c9c8-40b8-b864-d492c69494c3",
+      "NameOrGroup": "Purple-Cloaked Raiders",
+      "PartyCurrentlyKnows": "Coordinated attackers wearing purple robes and dragon-claw emblems; motives unknown.",
+      "DmTrueIdentity": "Cult of the Dragon operatives working alongside dragon allies.",
+      "RevealedToParty": false
+    },
+    {
+      "Id": "5c6a3fd0-e8f3-4c12-a234-bdc005f5052d",
+      "NameOrGroup": "New NPC / Group",
+      "PartyCurrentlyKnows": "",
+      "DmTrueIdentity": "",
+      "RevealedToParty": false
+    }
+  ]
+}

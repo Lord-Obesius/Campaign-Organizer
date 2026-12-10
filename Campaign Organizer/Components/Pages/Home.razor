@@ -1,0 +1,154 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@using Campaign_Organizer.Models
+@using Campaign_Organizer.Services
+@inject CampaignStorageService Storage
+
+<PageTitle>DM Campaign Dashboard</PageTitle>
+
+@if (_state is null)
+{
+    <p>Loading campaign notes...</p>
+}
+else
+{
+    <div class="container py-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h1 class="h3 mb-1">@_state.CampaignTitle</h1>
+                <div class="text-muted small">@_state.StartingLevelNote</div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                @if (!string.IsNullOrWhiteSpace(_statusMessage))
+                {
+                    <span class="badge bg-success">@_statusMessage</span>
+                }
+                <button class="btn btn-primary" @onclick="SaveCampaign">Save Campaign</button>
+            </div>
+        </div>
+
+        <div class="alert alert-secondary py-2 mb-4">
+            <strong>Table &amp; New-Player Reminder:</strong> @_state.NewPlayerReminder
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                @foreach (var chapter in _state.Chapters)
+                {
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>@chapter.Title</strong>
+                                <span class="badge bg-dark ms-2">@chapter.LevelTarget</span>
+                            </div>
+                            <button class="btn btn-sm btn-outline-primary" @onclick="() => AddBeat(chapter)">
+                                + Add Beat
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted">@chapter.Summary</p>
+
+                            @foreach (var beat in chapter.Beats)
+                            {
+                                <div class="border rounded p-3 mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <input class="form-control form-control-sm fw-bold me-2" @bind="beat.Title" />
+                                        <div class="form-check text-nowrap">
+                                            <input class="form-check-input" type="checkbox" @bind="beat.Completed" />
+                                            <label class="form-check-label small">Done</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-2">
+                                        <label class="form-label small mb-1">Sensory / What Players See (No Spoilers)</label>
+                                        <textarea class="form-control form-control-sm" rows="2" @bind="beat.SensoryCue"></textarea>
+                                    </div>
+
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-md-6">
+                                            <label class="form-label small mb-1">Sneak / Stealth Path</label>
+                                            <textarea class="form-control form-control-sm" rows="2" @bind="beat.StealthOrSneakNotes"></textarea>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small mb-1">Fight / Direct Path</label>
+                                            <textarea class="form-control form-control-sm" rows="2" @bind="beat.CombatOrDirectNotes"></textarea>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label small mb-1">Quick DCs / Combat Notes</label>
+                                        <input class="form-control form-control-sm" @bind="beat.QuickNumbers" />
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <strong>Factions &amp; NPCs</strong>
+                        <button class="btn btn-sm btn-outline-primary" @onclick="AddNpc">+ Add</button>
+                    </div>
+                    <div class="card-body">
+                        @foreach (var npc in _state.NpcsAndFactions)
+                        {
+                            <div class="border rounded p-2 mb-3">
+                                <input class="form-control form-control-sm fw-bold mb-2" @bind="npc.NameOrGroup" placeholder="Name or group" />
+                                <label class="form-label small mb-1">Party Currently Thinks</label>
+                                <textarea class="form-control form-control-sm mb-2" rows="2" @bind="npc.PartyCurrentlyKnows"></textarea>
+                                <label class="form-label small mb-1">DM True Identity (Spoiler)</label>
+                                <textarea class="form-control form-control-sm mb-2" rows="2" @bind="npc.DmTrueIdentity"></textarea>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" @bind="npc.RevealedToParty" />
+                                    <label class="form-check-label small">Revealed to party</label>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private CampaignState? _state;
+    private string? _statusMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _state = await Storage.LoadAsync();
+    }
+
+    private void AddBeat(ChapterPlan chapter)
+    {
+        chapter.Beats.Add(new StoryBeat
+        {
+            Title = "New Scene / Bridge",
+            SensoryCue = "",
+            StealthOrSneakNotes = "",
+            CombatOrDirectNotes = "",
+            QuickNumbers = ""
+        });
+    }
+
+    private void AddNpc()
+    {
+        _state?.NpcsAndFactions.Add(new NpcSecret
+        {
+            NameOrGroup = "New NPC / Group",
+            PartyCurrentlyKnows = "",
+            DmTrueIdentity = ""
+        });
+    }
+
+    private async Task SaveCampaign()
+    {
+        if (_state is null) return;
+        await Storage.SaveAsync(_state);
+        _statusMessage = $"Saved at {DateTime.Now:HH:mm:ss}";
+    }
+}
