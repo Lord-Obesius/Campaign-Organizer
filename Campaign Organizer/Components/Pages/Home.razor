@@ -3,6 +3,7 @@
 @using Campaign_Organizer.Models
 @using Campaign_Organizer.Services
 @inject CampaignStorageService Storage
+@inject IJSRuntime JS
 
 <PageTitle>DM Campaign Dashboard</PageTitle>
 
@@ -35,7 +36,7 @@ else
             <div class="col-lg-8">
                 @foreach (var chapter in _state.Chapters)
                 {
-                    <div class="card mb-4">
+                    <div class="card mb-4" @key="chapter.Id">
                         <div class="card-header d-flex justify-content-between align-items-center">
                             <div>
                                 <strong>@chapter.Title</strong>
@@ -50,12 +51,19 @@ else
 
                             @foreach (var beat in chapter.Beats)
                             {
-                                <div class="border rounded p-3 mb-3">
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <input class="form-control form-control-sm fw-bold me-2" @bind="beat.Title" />
-                                        <div class="form-check text-nowrap">
-                                            <input class="form-check-input" type="checkbox" @bind="beat.Completed" />
-                                            <label class="form-check-label small">Done</label>
+                                <div class="border rounded p-3 mb-3" @key="beat.Id">
+                                    <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                                        <input class="form-control form-control-sm fw-bold" @bind="beat.Title" />
+                                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                            <div class="form-check text-nowrap">
+                                                <input class="form-check-input" type="checkbox" @bind="beat.Completed" />
+                                                <label class="form-check-label small">Done</label>
+                                            </div>
+                                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                                    title="Remove this beat"
+                                                    @onclick="() => RemoveBeat(chapter, beat)">
+                                                Remove
+                                            </button>
                                         </div>
                                     </div>
 
@@ -95,8 +103,15 @@ else
                     <div class="card-body">
                         @foreach (var npc in _state.NpcsAndFactions)
                         {
-                            <div class="border rounded p-2 mb-3">
-                                <input class="form-control form-control-sm fw-bold mb-2" @bind="npc.NameOrGroup" placeholder="Name or group" />
+                            <div class="border rounded p-2 mb-3" @key="npc.Id">
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <input class="form-control form-control-sm fw-bold" @bind="npc.NameOrGroup" placeholder="Name or group" />
+                                    <button type="button" class="btn btn-sm btn-outline-danger flex-shrink-0"
+                                            title="Remove this NPC or group"
+                                            @onclick="() => RemoveNpc(npc)">
+                                        Remove
+                                    </button>
+                                </div>
                                 <label class="form-label small mb-1">Party Currently Thinks</label>
                                 <textarea class="form-control form-control-sm mb-2" rows="2" @bind="npc.PartyCurrentlyKnows"></textarea>
                                 <label class="form-label small mb-1">DM True Identity (Spoiler)</label>
@@ -135,6 +150,16 @@ else
         });
     }
 
+    private async Task RemoveBeat(ChapterPlan chapter, StoryBeat beat)
+    {
+        var confirmed = await JS.InvokeAsync<bool>("confirm", $"Remove the beat '{beat.Title}' from this chapter?");
+        if (confirmed)
+        {
+            chapter.Beats.Remove(beat);
+            _statusMessage = "Beat removed — save campaign to keep this change.";
+        }
+    }
+
     private void AddNpc()
     {
         _state?.NpcsAndFactions.Add(new NpcSecret
@@ -143,6 +168,16 @@ else
             PartyCurrentlyKnows = "",
             DmTrueIdentity = ""
         });
+    }
+
+    private async Task RemoveNpc(NpcSecret npc)
+    {
+        var confirmed = await JS.InvokeAsync<bool>("confirm", $"Remove '{npc.NameOrGroup}' from Factions & NPCs?");
+        if (confirmed && _state is not null)
+        {
+            _state.NpcsAndFactions.Remove(npc);
+            _statusMessage = "NPC / group removed — save campaign to keep this change.";
+        }
     }
 
     private async Task SaveCampaign()

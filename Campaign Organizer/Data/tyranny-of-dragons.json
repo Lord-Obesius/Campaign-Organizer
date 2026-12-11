@@ -55,13 +55,6 @@
       "PartyCurrentlyKnows": "Coordinated attackers wearing purple robes and dragon-claw emblems; motives unknown.",
       "DmTrueIdentity": "Cult of the Dragon operatives working alongside dragon allies.",
       "RevealedToParty": false
-    },
-    {
-      "Id": "5c6a3fd0-e8f3-4c12-a234-bdc005f5052d",
-      "NameOrGroup": "New NPC / Group",
-      "PartyCurrentlyKnows": "",
-      "DmTrueIdentity": "",
-      "RevealedToParty": false
     }
   ]
 }
