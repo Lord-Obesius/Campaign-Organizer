@@ -692,3 +692,12 @@ a {
     :root[data-theme="light"] .secret-panel.secret-revealed .reveal-control {
         color: #367ba9;
     }
+/* ==========================================
+   AUTOMATIC TEXTAREA RESIZING
+   ========================================== */
+
+textarea.form-control {
+    overflow-y: hidden;
+    resize: none;
+    min-height: 2.5rem;
+}

@@ -258,6 +258,9 @@ else
 
             _isDark = theme != "light";
 
+            // Initialize automatic textarea resizing.
+            await JS.InvokeVoidAsync("campaignTextareas.initialize");
+
             StateHasChanged();
         }
     }
