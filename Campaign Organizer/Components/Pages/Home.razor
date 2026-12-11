@@ -9,57 +9,108 @@
 
 @if (_state is null)
 {
-    <p>Loading campaign notes...</p>
+    <div class="loading-screen">
+        <div class="loading-icon">⚔</div>
+        <p>Preparing your campaign...</p>
+    </div>
 }
 else
 {
-    <div class="container py-3">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div>
-                <h1 class="h3 mb-1">@_state.CampaignTitle</h1>
-                <div class="text-muted small">@_state.StartingLevelNote</div>
+    <div class="container campaign-container">
+
+        <!-- HEADER -->
+        <header class="campaign-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="campaign-brand">
+                <div class="brand-icon">⚔</div>
+                <div>
+                    <div class="eyebrow">DUNGEON MASTER'S JOURNAL</div>
+                    <h1>@_state.CampaignTitle</h1>
+                    <div class="campaign-subtitle">@_state.StartingLevelNote</div>
+                </div>
             </div>
-            <div class="d-flex align-items-center gap-2">
+
+            <div class="header-actions d-flex flex-wrap align-items-center gap-2">
                 @if (!string.IsNullOrWhiteSpace(_statusMessage))
                 {
-                    <span class="badge bg-success">@_statusMessage</span>
+                    <span class="save-status">@_statusMessage</span>
                 }
-                <button class="btn btn-primary" @onclick="SaveCampaign">Save Campaign</button>
+
+                <button class="btn theme-toggle" @onclick="ToggleTheme">
+                    @(_isDark ? "☀ Light Mode" : "☾ Dark Mode")
+                </button>
+
+                <button class="btn btn-primary save-button" @onclick="SaveCampaign">
+                    <span>✦</span> Save Campaign
+                </button>
             </div>
-        </div>
+        </header>
 
-        <div class="alert alert-secondary py-2 mb-4">
-            <strong>Table &amp; New-Player Reminder:</strong> @_state.NewPlayerReminder
-        </div>
+        <!-- REMINDER -->
+        <section class="reminder-panel">
+            <div class="reminder-icon">📜</div>
+            <div>
+                <div class="panel-eyebrow">TABLE REMINDER</div>
+                <div class="reminder-text">@_state.NewPlayerReminder</div>
+            </div>
+        </section>
 
-        <div class="row g-4">
-            <div class="col-lg-8">
+        <!-- MAIN WORKSPACE -->
+        <div class="workspace-grid">
+
+            <!-- CHAPTERS -->
+            <main class="chapters-column">
+                <div class="section-heading">
+                    <div>
+                        <div class="eyebrow">THE ADVENTURE</div>
+                        <h2>Campaign Chapters</h2>
+                    </div>
+                    <div class="section-count">
+                        @_state.Chapters.Count Chapters
+                    </div>
+                </div>
+
                 @foreach (var chapter in _state.Chapters)
                 {
-                    <div class="card mb-4" @key="chapter.Id">
-                        <div class="card-header d-flex justify-content-between align-items-center">
+                    <section class="card chapter-card" @key="chapter.Id">
+
+                        <div class="card-header chapter-header">
                             <div>
-                                <strong>@chapter.Title</strong>
-                                <span class="badge bg-dark ms-2">@chapter.LevelTarget</span>
+                                <div class="chapter-label">CHAPTER</div>
+                                <h3>@chapter.Title</h3>
+                                <span class="level-badge">@chapter.LevelTarget</span>
                             </div>
-                            <button class="btn btn-sm btn-outline-primary" @onclick="() => AddBeat(chapter)">
+
+                            <button class="btn btn-outline-primary add-button"
+                                    @onclick="() => AddBeat(chapter)">
                                 + Add Beat
                             </button>
                         </div>
+
                         <div class="card-body">
-                            <p class="text-muted">@chapter.Summary</p>
+                            @if (!string.IsNullOrWhiteSpace(chapter.Summary))
+                            {
+                                <p class="chapter-summary">@chapter.Summary</p>
+                            }
 
                             @foreach (var beat in chapter.Beats)
                             {
-                                <div class="border rounded p-3 mb-3" @key="beat.Id">
-                                    <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
-                                        <input class="form-control form-control-sm fw-bold" @bind="beat.Title" />
-                                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                                            <div class="form-check text-nowrap">
-                                                <input class="form-check-input" type="checkbox" @bind="beat.Completed" />
-                                                <label class="form-check-label small">Done</label>
-                                            </div>
-                                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                <article class="beat-card @(beat.Completed ? "beat-completed" : "")"
+                                         @key="beat.Id">
+
+                                    <div class="beat-heading">
+                                        <input class="form-control beat-title"
+                                               @bind="beat.Title"
+                                               placeholder="Story beat title" />
+
+                                        <div class="beat-actions">
+                                            <label class="completion-control">
+                                                <input type="checkbox"
+                                                       @bind="beat.Completed" />
+                                                <span>Done</span>
+                                            </label>
+
+                                            <button type="button"
+                                                    class="btn btn-outline-danger remove-button"
                                                     title="Remove this beat"
                                                     @onclick="() => RemoveBeat(chapter, beat)">
                                                 Remove
@@ -67,64 +118,124 @@ else
                                         </div>
                                     </div>
 
-                                    <div class="mb-2">
-                                        <label class="form-label small mb-1">Sensory / What Players See (No Spoilers)</label>
-                                        <textarea class="form-control form-control-sm" rows="2" @bind="beat.SensoryCue"></textarea>
+                                    <div class="note-field">
+                                        <label>👁 Sensory / What Players See</label>
+                                        <textarea class="form-control"
+                                                  rows="2"
+                                                  @bind="beat.SensoryCue"
+                                                  placeholder="What do the players see, hear, smell, or experience?"></textarea>
                                     </div>
 
-                                    <div class="row g-2 mb-2">
-                                        <div class="col-md-6">
-                                            <label class="form-label small mb-1">Sneak / Stealth Path</label>
-                                            <textarea class="form-control form-control-sm" rows="2" @bind="beat.StealthOrSneakNotes"></textarea>
+                                    <div class="note-grid">
+                                        <div class="note-field">
+                                            <label>🗝 Sneak / Stealth Path</label>
+                                            <textarea class="form-control"
+                                                      rows="3"
+                                                      @bind="beat.StealthOrSneakNotes"
+                                                      placeholder="Alternative approaches, traps, hidden paths..."></textarea>
                                         </div>
-                                        <div class="col-md-6">
-                                            <label class="form-label small mb-1">Fight / Direct Path</label>
-                                            <textarea class="form-control form-control-sm" rows="2" @bind="beat.CombatOrDirectNotes"></textarea>
+
+                                        <div class="note-field">
+                                            <label>⚔ Fight / Direct Path</label>
+                                            <textarea class="form-control"
+                                                      rows="3"
+                                                      @bind="beat.CombatOrDirectNotes"
+                                                      placeholder="Combat encounters, obstacles, direct solutions..."></textarea>
                                         </div>
                                     </div>
 
-                                    <div>
-                                        <label class="form-label small mb-1">Quick DCs / Combat Notes</label>
-                                        <input class="form-control form-control-sm" @bind="beat.QuickNumbers" />
+                                    <div class="note-field quick-notes">
+                                        <label>🎲 Quick DCs / Combat Notes</label>
+                                        <input class="form-control"
+                                               @bind="beat.QuickNumbers"
+                                               placeholder="DCs, AC, HP, initiative, treasure..." />
                                     </div>
+
+                                </article>
+                            }
+
+                            @if (chapter.Beats.Count == 0)
+                            {
+                                <div class="empty-state">
+                                    No story beats yet. Add one to begin planning this chapter.
                                 </div>
                             }
                         </div>
-                    </div>
+                    </section>
                 }
-            </div>
+            </main>
 
-            <div class="col-lg-4">
-                <div class="card">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <strong>Factions &amp; NPCs</strong>
-                        <button class="btn btn-sm btn-outline-primary" @onclick="AddNpc">+ Add</button>
+            <!-- NPC SIDEBAR -->
+            <aside class="npcs-column">
+                <div class="section-heading">
+                    <div>
+                        <div class="eyebrow">THE PEOPLE & POWERS</div>
+                        <h2>Factions & NPCs</h2>
                     </div>
+                    <button class="btn btn-outline-primary add-button"
+                            @onclick="AddNpc">
+                        + Add
+                    </button>
+                </div>
+
+                <section class="card npc-panel">
                     <div class="card-body">
                         @foreach (var npc in _state.NpcsAndFactions)
                         {
-                            <div class="border rounded p-2 mb-3" @key="npc.Id">
-                                <div class="d-flex align-items-center gap-2 mb-2">
-                                    <input class="form-control form-control-sm fw-bold" @bind="npc.NameOrGroup" placeholder="Name or group" />
-                                    <button type="button" class="btn btn-sm btn-outline-danger flex-shrink-0"
-                                            title="Remove this NPC or group"
+                            <article class="npc-card" @key="npc.Id">
+
+                                <div class="npc-heading">
+                                    <input class="form-control npc-title"
+                                           @bind="npc.NameOrGroup"
+                                           placeholder="Name or group" />
+
+                                    <button type="button"
+                                            class="btn btn-outline-danger remove-button"
+                                            title="Remove NPC or group"
                                             @onclick="() => RemoveNpc(npc)">
-                                        Remove
+                                        ×
                                     </button>
                                 </div>
-                                <label class="form-label small mb-1">Party Currently Thinks</label>
-                                <textarea class="form-control form-control-sm mb-2" rows="2" @bind="npc.PartyCurrentlyKnows"></textarea>
-                                <label class="form-label small mb-1">DM True Identity (Spoiler)</label>
-                                <textarea class="form-control form-control-sm mb-2" rows="2" @bind="npc.DmTrueIdentity"></textarea>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" @bind="npc.RevealedToParty" />
-                                    <label class="form-check-label small">Revealed to party</label>
+
+                                <div class="note-field">
+                                    <label>What the Party Knows</label>
+                                    <textarea class="form-control"
+                                              rows="3"
+                                              @bind="npc.PartyCurrentlyKnows"
+                                              placeholder="What do the characters believe?"></textarea>
                                 </div>
+
+                                <div class="secret-panel @(npc.RevealedToParty ? "secret-revealed" : "")">
+                                    <div class="secret-heading">🔒 DM ONLY — SPOILERS</div>
+
+                                    <div class="note-field">
+                                        <label>True Identity / Secret</label>
+                                        <textarea class="form-control"
+                                                  rows="3"
+                                                  @bind="npc.DmTrueIdentity"
+                                                  placeholder="The truth behind the character..."></textarea>
+                                    </div>
+
+                                    <label class="completion-control reveal-control">
+                                        <input type="checkbox"
+                                               @bind="npc.RevealedToParty" />
+                                        <span>Revealed to party</span>
+                                    </label>
+                                </div>
+
+                            </article>
+                        }
+
+                        @if (_state.NpcsAndFactions.Count == 0)
+                        {
+                            <div class="empty-state">
+                                No NPCs or factions added yet.
                             </div>
                         }
                     </div>
-                </div>
-            </div>
+                </section>
+            </aside>
+
         </div>
     </div>
 }
@@ -132,10 +243,32 @@ else
 @code {
     private CampaignState? _state;
     private string? _statusMessage;
+    private bool _isDark = true;
 
     protected override async Task OnInitializedAsync()
     {
         _state = await Storage.LoadAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var theme = await JS.InvokeAsync<string>("campaignTheme.get");
+
+            _isDark = theme != "light";
+
+            StateHasChanged();
+        }
+    }
+
+    private async Task ToggleTheme()
+    {
+        _isDark = !_isDark;
+
+        var theme = _isDark ? "dark" : "light";
+
+        await JS.InvokeVoidAsync("campaignTheme.set", theme);
     }
 
     private void AddBeat(ChapterPlan chapter)
@@ -152,7 +285,10 @@ else
 
     private async Task RemoveBeat(ChapterPlan chapter, StoryBeat beat)
     {
-        var confirmed = await JS.InvokeAsync<bool>("confirm", $"Remove the beat '{beat.Title}' from this chapter?");
+        var confirmed = await JS.InvokeAsync<bool>(
+            "confirm",
+            $"Remove the beat '{beat.Title}' from this chapter?");
+
         if (confirmed)
         {
             chapter.Beats.Remove(beat);
@@ -172,7 +308,10 @@ else
 
     private async Task RemoveNpc(NpcSecret npc)
     {
-        var confirmed = await JS.InvokeAsync<bool>("confirm", $"Remove '{npc.NameOrGroup}' from Factions & NPCs?");
+        var confirmed = await JS.InvokeAsync<bool>(
+            "confirm",
+            $"Remove '{npc.NameOrGroup}' from Factions & NPCs?");
+
         if (confirmed && _state is not null)
         {
             _state.NpcsAndFactions.Remove(npc);
@@ -182,8 +321,11 @@ else
 
     private async Task SaveCampaign()
     {
-        if (_state is null) return;
+        if (_state is null)
+            return;
+
         await Storage.SaveAsync(_state);
+
         _statusMessage = $"Saved at {DateTime.Now:HH:mm:ss}";
     }
 }
